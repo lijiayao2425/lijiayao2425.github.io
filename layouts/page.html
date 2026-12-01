@@ -1,12 +1,13 @@
 {{ define "main" }}
-<article>
-  <header class="post-header">
-    <h1>{{ .Title }}</h1>
+<article class="reading-spread">
+  <header class="reading-aside">
+    <h1 class="reading-title">{{ .Title }}</h1>
     {{- if not .Date.IsZero }}
-    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+    <time class="reading-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
     {{- end }}
   </header>
-  <div class="prose">
+
+  <div class="reading-body prose">
     {{ .Content }}
   </div>
 </article>

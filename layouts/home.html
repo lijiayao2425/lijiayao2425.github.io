@@ -1,20 +1,69 @@
 {{ define "main" }}
-{{- with .Content }}
-<div class="prose">
-  {{ . }}
-</div>
-{{- end }}
+<div class="home-spread">
+  <!-- 左侧栏：自我简介 -->
+  <aside class="bio-pane">
+    <div class="ornament-line" aria-hidden="true">
+      <span class="seal-mark"></span>
+      <span class="hairline"></span>
+    </div>
 
-{{- $pages := where site.RegularPages "Section" "in" (slice "posts" "reviews") -}}
-{{- if gt (len $pages) 0 }}
-<hr class="divider">
-<ul class="post-list">
-  {{- range $pages }}
-  <li>
-    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
-    <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-  </li>
-  {{- end }}
-</ul>
-{{- end }}
+    <div class="bio-prose prose">
+      {{ .Content }}
+    </div>
+
+    {{- with .Params.directions }}
+    <div class="direction-row">
+      {{- range $i, $d := . }}
+      {{- if gt $i 0 }}<span class="dot-sep">／</span>{{- end }}
+      <span>{{ $d }}</span>
+      {{- end }}
+    </div>
+    {{- end }}
+  </aside>
+
+  <!-- 右侧栏：GitHub 仓库与近期文章 -->
+  <section class="work-pane">
+    {{- with .Params.repos }}
+    <div class="pane-block">
+      <div class="block-head">
+        <h2 class="block-title">GitHub 仓库与项目</h2>
+        {{- with $.Params.github_url }}
+        <a class="plain-link subtle-link" href="{{ . }}" target="_blank" rel="noopener noreferrer">GitHub 主页 ↗</a>
+        {{- end }}
+      </div>
+
+      <ul class="repo-list">
+        {{- range . }}
+        <li class="repo-item">
+          <div class="repo-top">
+            <a class="repo-name" href="{{ .url }}" target="_blank" rel="noopener noreferrer">{{ .name }} <span class="arrow" aria-hidden="true">↗</span></a>
+            {{- with .stack }}
+            <span class="repo-stack">{{ . }}</span>
+            {{- end }}
+          </div>
+          <p class="repo-desc">{{ .summary }}</p>
+        </li>
+        {{- end }}
+      </ul>
+    </div>
+    {{- end }}
+
+    {{- $pages := where site.RegularPages "Section" "in" (slice "posts" "reviews") -}}
+    {{- if gt (len $pages) 0 }}
+    <div class="pane-block recent-block">
+      <div class="block-head">
+        <h2 class="block-title">近期记录</h2>
+      </div>
+      <ul class="entry-list">
+        {{- range first 8 $pages }}
+        <li class="entry-item">
+          <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+          <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+        </li>
+        {{- end }}
+      </ul>
+    </div>
+    {{- end }}
+  </section>
+</div>
 {{ end }}

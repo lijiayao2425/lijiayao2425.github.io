@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ .Title }}</title>
+  <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
   <link rel="stylesheet" href="{{ "css/style.css" | relURL }}">
   {{- if or (strings.Contains .RawContent "$") (strings.Contains .RawContent "\\(") (strings.Contains .RawContent "\\[") }}
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
@@ -13,20 +13,53 @@
   {{- end }}
 </head>
 <body>
-  <div class="wrap">
-    <header class="header">
-      <nav class="nav">
+  <!-- 背景飘雪与落花画布 -->
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+
+  <!-- 右下角远山与疏梅水墨线描装饰 -->
+  <svg class="corner-art" viewBox="0 0 560 420" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M40 420 C140 355, 230 350, 340 385 C420 340, 495 330, 560 365 L560 420 Z" fill="rgba(42, 39, 35, 0.032)"/>
+    <path d="M180 420 C275 372, 390 362, 560 392 L560 420 Z" fill="rgba(42, 39, 35, 0.045)"/>
+    <path d="M560 88 C492 118, 442 152, 382 198 C332 236, 276 262, 208 282" stroke="rgba(42, 39, 35, 0.16)" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M438 155 C402 138, 365 112, 326 78" stroke="rgba(42, 39, 35, 0.13)" stroke-width="1.15" stroke-linecap="round"/>
+    <path d="M352 221 C318 214, 286 196, 255 172" stroke="rgba(42, 39, 35, 0.11)" stroke-width="1" stroke-linecap="round"/>
+    <path d="M472 130 C456 168, 430 205, 398 238" stroke="rgba(42, 39, 35, 0.1)" stroke-width="0.95" stroke-linecap="round"/>
+    <!-- 疏梅花瓣点染 -->
+    <circle cx="324" cy="76" r="4.2" fill="rgba(158, 78, 74, 0.26)"/>
+    <circle cx="332" cy="81" r="2.6" fill="rgba(158, 78, 74, 0.18)"/>
+    <circle cx="253" cy="170" r="3.8" fill="rgba(158, 78, 74, 0.24)"/>
+    <circle cx="206" cy="282" r="4.5" fill="rgba(158, 78, 74, 0.25)"/>
+    <circle cx="215" cy="276" r="2.5" fill="rgba(158, 78, 74, 0.18)"/>
+    <circle cx="396" cy="239" r="3.4" fill="rgba(158, 78, 74, 0.22)"/>
+    <circle cx="378" cy="196" r="3" fill="rgba(158, 78, 74, 0.2)"/>
+  </svg>
+
+  <div class="stage">
+    <header class="topbar">
+      <nav class="nav" aria-label="导航">
         {{- $current := . -}}
         {{- range site.Menus.main }}
         {{- $active := or (and (eq .URL "/") $current.IsHome) (and (ne .URL "/") (strings.HasPrefix $current.RelPermalink (.URL | relLangURL))) }}
-        <a href="{{ .URL | relURL }}"{{ if $active }} class="active"{{ end }}>{{ .Name }}</a>
+        <a href="{{ .URL | relURL }}" class="nav-item{{ if $active }} active{{ end }}">{{ .Name }}</a>
         {{- end }}
       </nav>
+
+      <div class="scene-switch" aria-label="背景动效切换">
+        <button type="button" class="text-trigger active" data-mode="mix">雪伴落英</button>
+        <span class="dot-sep" aria-hidden="true">·</span>
+        <button type="button" class="text-trigger" data-mode="snow">细雪</button>
+        <span class="dot-sep" aria-hidden="true">·</span>
+        <button type="button" class="text-trigger" data-mode="petal">落花</button>
+        <span class="dot-sep" aria-hidden="true">·</span>
+        <button type="button" class="text-trigger" data-mode="off">静</button>
+      </div>
     </header>
 
-    <main>
+    <main class="main-canvas">
       {{ block "main" . }}{{ end }}
     </main>
   </div>
+
+  <script src="{{ "js/ambient.js" | relURL }}" defer></script>
 </body>
 </html>
