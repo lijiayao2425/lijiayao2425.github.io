@@ -1,0 +1,20 @@
+{{ define "main" }}
+{{- with .Content }}
+<div class="prose">
+  {{ . }}
+</div>
+{{- end }}
+
+{{- $pages := where site.RegularPages "Section" "in" (slice "posts" "reviews") -}}
+{{- if gt (len $pages) 0 }}
+<hr class="divider">
+<ul class="post-list">
+  {{- range $pages }}
+  <li>
+    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+    <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+  </li>
+  {{- end }}
+</ul>
+{{- end }}
+{{ end }}

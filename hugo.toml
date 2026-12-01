@@ -1,0 +1,38 @@
+baseURL = "/"
+locale = "zh-CN"
+defaultContentLanguage = "zh"
+hasCJKLanguage = true
+title = ""
+disableKinds = ["taxonomy", "term"]
+
+[[menu.main]]
+  name = "主页"
+  url = "/"
+  weight = 1
+
+[[menu.main]]
+  name = "笔记"
+  url = "/posts/"
+  weight = 2
+
+[[menu.main]]
+  name = "复盘"
+  url = "/reviews/"
+  weight = 3
+
+[markup]
+  [markup.highlight]
+    noClasses = true
+    style = "bw"
+    codeFences = true
+    guessSyntax = true
+    tabWidth = 4
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = false
+    [markup.goldmark.extensions]
+      [markup.goldmark.extensions.passthrough]
+        enable = true
+        [markup.goldmark.extensions.passthrough.delimiters]
+          block = [["\\[", "\\]"], ["$$", "$$"]]
+          inline = [["\\(", "\\)"], ["$", "$"]]
