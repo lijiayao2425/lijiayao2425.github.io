@@ -7,17 +7,8 @@
   let height = 0;
   let dpr = 1;
   let particles = [];
-  let animId = null;
-  let windTarget = 0;
-  let windCurrent = 0;
-
-  let mode = localStorage.getItem('ambient_mode') || 'mix';
-
-  function updateButtons() {
-    document.querySelectorAll('.text-trigger[data-mode]').forEach(function (btn) {
-      btn.classList.toggle('active', btn.getAttribute('data-mode') === mode);
-    });
-  }
+  let windTarget = 0.08;
+  let windCurrent = 0.08;
 
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -29,45 +20,44 @@
   }
 
   function createParticle(randomY) {
-    const isPetal = mode === 'petal' ? true : mode === 'snow' ? false : Math.random() < 0.28;
-    const depth = 0.45 + Math.random() * 0.75;
+    const isPetal = Math.random() < 0.32;
+    const depth = 0.45 + Math.random() * 0.7;
     return {
       type: isPetal ? 'petal' : 'snow',
       x: Math.random() * width,
-      y: randomY ? Math.random() * height : -20 - Math.random() * 60,
-      size: isPetal ? (4.2 + Math.random() * 4.5) * depth : (1.5 + Math.random() * 2.6) * depth,
-      vy: (isPetal ? 0.48 + Math.random() * 0.55 : 0.35 + Math.random() * 0.52) * depth,
-      vx: (isPetal ? 0.25 + Math.random() * 0.38 : -0.12 + Math.random() * 0.32) * depth,
-      swayAmp: 0.35 + Math.random() * 0.65,
-      swayFreq: 0.008 + Math.random() * 0.014,
+      y: randomY ? Math.random() * height : -18 - Math.random() * 50,
+      size: isPetal ? (3.6 + Math.random() * 3.8) * depth : (1.4 + Math.random() * 2.4) * depth,
+      vy: (isPetal ? 0.38 + Math.random() * 0.42 : 0.28 + Math.random() * 0.42) * depth,
+      vx: (isPetal ? 0.18 + Math.random() * 0.28 : 0.04 + Math.random() * 0.22) * depth,
+      swayAmp: 0.28 + Math.random() * 0.5,
+      swayFreq: 0.007 + Math.random() * 0.012,
       phase: Math.random() * Math.PI * 2,
       angle: Math.random() * Math.PI * 2,
-      spin: (Math.random() - 0.5) * 0.018,
+      spin: (Math.random() - 0.5) * 0.014,
       tilt: Math.random() * Math.PI * 2,
-      tiltSpeed: 0.012 + Math.random() * 0.02,
-      alpha: isPetal ? 0.26 + Math.random() * 0.3 : 0.52 + Math.random() * 0.38,
-      hueShift: Math.random()
+      tiltSpeed: 0.01 + Math.random() * 0.016,
+      alpha: isPetal ? 0.22 + Math.random() * 0.24 : 0.55 + Math.random() * 0.35,
+      tint: Math.random()
     };
   }
 
   function initParticles() {
     particles = [];
-    if (mode === 'off') return;
-    const density = Math.floor((width * height) / 26000);
-    const count = Math.max(28, Math.min(72, density));
+    const count = Math.max(32, Math.min(68, Math.floor((width * height) / 28000)));
     for (let i = 0; i < count; i++) {
       particles.push(createParticle(true));
     }
   }
 
   function drawSnow(p) {
-    const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 1.6);
+    const r = p.size * 1.7;
+    const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
     grad.addColorStop(0, 'rgba(255, 255, 255, ' + p.alpha + ')');
-    grad.addColorStop(0.65, 'rgba(252, 250, 246, ' + (p.alpha * 0.55) + ')');
-    grad.addColorStop(1, 'rgba(220, 224, 226, 0)');
+    grad.addColorStop(0.55, 'rgba(255, 255, 255, ' + (p.alpha * 0.5) + ')');
+    grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
     ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.arc(p.x, p.y, p.size * 1.6, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -75,28 +65,26 @@
     ctx.save();
     ctx.translate(p.x, p.y);
     ctx.rotate(p.angle);
-    ctx.scale(1, 0.45 + 0.55 * Math.abs(Math.cos(p.tilt)));
+    ctx.scale(1, 0.42 + 0.58 * Math.abs(Math.cos(p.tilt)));
 
     const s = p.size;
-    const r = p.hueShift > 0.5 ? '186, 108, 104' : '206, 136, 132';
-    ctx.fillStyle = 'rgba(' + r + ', ' + p.alpha + ')';
+    const color = p.tint > 0.5 ? '216, 158, 172' : '192, 168, 198';
+    ctx.fillStyle = 'rgba(' + color + ', ' + p.alpha + ')';
 
     ctx.beginPath();
     ctx.moveTo(0, s);
-    ctx.bezierCurveTo(-s * 0.95, s * 0.35, -s * 0.85, -s * 0.75, -s * 0.16, -s);
-    ctx.lineTo(0, -s * 0.74);
-    ctx.lineTo(s * 0.16, -s);
-    ctx.bezierCurveTo(s * 0.85, -s * 0.75, s * 0.95, s * 0.35, 0, s);
+    ctx.bezierCurveTo(-s * 0.9, s * 0.3, -s * 0.8, -s * 0.72, -s * 0.14, -s);
+    ctx.lineTo(0, -s * 0.76);
+    ctx.lineTo(s * 0.14, -s);
+    ctx.bezierCurveTo(s * 0.8, -s * 0.72, s * 0.9, s * 0.3, 0, s);
     ctx.closePath();
     ctx.fill();
     ctx.restore();
   }
 
-  function render() {
+  function frame() {
     ctx.clearRect(0, 0, width, height);
-    if (mode === 'off') return;
-
-    windCurrent += (windTarget - windCurrent) * 0.03;
+    windCurrent += (windTarget - windCurrent) * 0.025;
 
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
@@ -106,12 +94,12 @@
       p.angle += p.spin;
       p.tilt += p.tiltSpeed;
 
-      if (p.y > height + 24) {
+      if (p.y > height + 20) {
         particles[i] = createParticle(false);
         continue;
       }
-      if (p.x > width + 24) p.x = -20;
-      if (p.x < -24) p.x = width + 20;
+      if (p.x > width + 20) p.x = -18;
+      if (p.x < -20) p.x = width + 18;
 
       if (p.type === 'petal') {
         drawPetal(p);
@@ -120,16 +108,7 @@
       }
     }
 
-    animId = requestAnimationFrame(render);
-  }
-
-  function start() {
-    if (animId) cancelAnimationFrame(animId);
-    ctx.clearRect(0, 0, width, height);
-    initParticles();
-    if (mode !== 'off') {
-      animId = requestAnimationFrame(render);
-    }
+    requestAnimationFrame(frame);
   }
 
   window.addEventListener('resize', function () {
@@ -139,19 +118,10 @@
 
   window.addEventListener('mousemove', function (e) {
     const norm = (e.clientX / Math.max(width, 1)) - 0.5;
-    windTarget = norm * 0.35;
+    windTarget = 0.08 + norm * 0.25;
   }, { passive: true });
 
-  document.querySelectorAll('.text-trigger[data-mode]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      mode = btn.getAttribute('data-mode');
-      localStorage.setItem('ambient_mode', mode);
-      updateButtons();
-      start();
-    });
-  });
-
   resize();
-  updateButtons();
-  start();
+  initParticles();
+  requestAnimationFrame(frame);
 })();

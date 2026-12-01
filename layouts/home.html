@@ -1,47 +1,41 @@
 {{ define "main" }}
-<div class="home-spread">
-  <!-- 左侧栏：自我简介 -->
-  <aside class="bio-pane">
-    <div class="ornament-line" aria-hidden="true">
-      <span class="seal-mark"></span>
-      <span class="hairline"></span>
-    </div>
+<div class="home-grid">
+  <section class="intro-col">
+    {{- with .Params.headline }}
+    <h1 class="intro-headline">{{ . }}</h1>
+    {{- end }}
 
-    <div class="bio-prose prose">
+    <div class="intro-prose">
       {{ .Content }}
     </div>
 
     {{- with .Params.directions }}
-    <div class="direction-row">
+    <div class="focus-line">
       {{- range $i, $d := . }}
-      {{- if gt $i 0 }}<span class="dot-sep">／</span>{{- end }}
+      {{- if gt $i 0 }}<span class="sep">·</span>{{- end }}
       <span>{{ $d }}</span>
       {{- end }}
     </div>
     {{- end }}
-  </aside>
+  </section>
 
-  <!-- 右侧栏：GitHub 仓库与近期文章 -->
-  <section class="work-pane">
+  <section class="projects-col">
     {{- with .Params.repos }}
-    <div class="pane-block">
-      <div class="block-head">
-        <h2 class="block-title">GitHub 仓库与项目</h2>
-        {{- with $.Params.github_url }}
-        <a class="plain-link subtle-link" href="{{ . }}" target="_blank" rel="noopener noreferrer">GitHub 主页 ↗</a>
-        {{- end }}
-      </div>
-
+    <div class="col-section">
+      <div class="section-label">PROJECTS &amp; REPOSITORIES</div>
       <ul class="repo-list">
         {{- range . }}
-        <li class="repo-item">
-          <div class="repo-top">
-            <a class="repo-name" href="{{ .url }}" target="_blank" rel="noopener noreferrer">{{ .name }} <span class="arrow" aria-hidden="true">↗</span></a>
+        <li class="repo-row">
+          <div class="repo-meta">
+            <a class="repo-link" href="{{ .url }}" target="_blank" rel="noopener noreferrer">
+              <span>{{ .name }}</span>
+              <span class="arrow" aria-hidden="true">↗</span>
+            </a>
             {{- with .stack }}
-            <span class="repo-stack">{{ . }}</span>
+            <span class="repo-tech">{{ . }}</span>
             {{- end }}
           </div>
-          <p class="repo-desc">{{ .summary }}</p>
+          <p class="repo-summary">{{ .summary }}</p>
         </li>
         {{- end }}
       </ul>
@@ -50,15 +44,13 @@
 
     {{- $pages := where site.RegularPages "Section" "in" (slice "posts" "reviews") -}}
     {{- if gt (len $pages) 0 }}
-    <div class="pane-block recent-block">
-      <div class="block-head">
-        <h2 class="block-title">近期记录</h2>
-      </div>
-      <ul class="entry-list">
+    <div class="col-section">
+      <div class="section-label">RECENT WRITING</div>
+      <ul class="writing-list">
         {{- range first 8 $pages }}
-        <li class="entry-item">
+        <li class="writing-row">
+          <a class="writing-link" href="{{ .RelPermalink }}">{{ .Title }}</a>
           <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
-          <a href="{{ .RelPermalink }}">{{ .Title }}</a>
         </li>
         {{- end }}
       </ul>
