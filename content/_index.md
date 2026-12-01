@@ -1,7 +1,7 @@
 ---
 title: "主页"
-quote: "计算的目的在于洞察，而非数字。"
-quote_author: "Richard Hamming"
+quote: "假以时日，一切程序终成洛可可，继而化为废墟。"
+quote_author: "Alan J. Perlis"
 repos:
   - name: "VeloxGraph"
     url: "https://github.com/lijiayao2425/VeloxGraph"
