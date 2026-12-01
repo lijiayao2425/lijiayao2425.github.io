@@ -1,7 +1,7 @@
 ---
 title: "主页"
-quote: "假以时日，一切程序终成洛可可，继而化为废墟。"
-quote_author: "Alan J. Perlis"
+quote: "程序并非源码本身，源码只是头脑中那座理论投下的影子。"
+quote_author: "Peter Naur"
 repos:
   - name: "VeloxGraph"
     url: "https://github.com/lijiayao2425/VeloxGraph"
